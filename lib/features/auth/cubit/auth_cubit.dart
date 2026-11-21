@@ -28,7 +28,7 @@ class AuthCubit extends Cubit<AuthState> {
 
   Future<void> _syncFcmToken(String userId) async {
     try {
-      final token = await NotificationService.instance.getToken();
+      final token = await NotificationService.instance.registerAndGetToken();
       if (token == null || token.isEmpty) return;
 
       await _service.updateFcmToken(userId: userId, token: token);

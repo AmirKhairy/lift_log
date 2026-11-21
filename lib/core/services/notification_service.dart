@@ -64,11 +64,13 @@ class NotificationService {
     return _permissionRequest ??= _requestPermissionAndSubscribe();
   }
 
-  Future<String?> getToken() async {
+  Future<String?> registerAndGetToken() async {
     try {
-      return await _messaging.getToken();
+      final registration = _messaging.onRegistered.first;
+      await _messaging.register();
+      return await registration;
     } catch (error, stackTrace) {
-      AppLogger.error('Could not get FCM token: $error');
+      AppLogger.error('Could not register for FCM: $error');
       AppLogger.error(stackTrace);
       return null;
     }
