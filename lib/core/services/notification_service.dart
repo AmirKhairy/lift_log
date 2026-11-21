@@ -64,6 +64,16 @@ class NotificationService {
     return _permissionRequest ??= _requestPermissionAndSubscribe();
   }
 
+  Future<String?> getToken() async {
+    try {
+      return await _messaging.getToken();
+    } catch (error, stackTrace) {
+      AppLogger.error('Could not get FCM token: $error');
+      AppLogger.error(stackTrace);
+      return null;
+    }
+  }
+
   Future<bool> _requestPermissionAndSubscribe() async {
     try {
       final settings = await _messaging.requestPermission(

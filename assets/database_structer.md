@@ -8,11 +8,15 @@ CREATE TABLE public.profiles (
   gender text,
   height numeric,
   weight numeric,
+  fcm_token text,
   created_at timestamp with time zone DEFAULT now(),
   updated_at timestamp with time zone DEFAULT now(),
   CONSTRAINT profiles_pkey PRIMARY KEY (id),
   CONSTRAINT profiles_id_fkey FOREIGN KEY (id) REFERENCES auth.users(id)
 );
+
+-- Migration for an existing database:
+-- ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS fcm_token text;
 
 -- Public, singleton configuration used by the force-update check.
 -- Enable SELECT for anon/authenticated roles, and restrict INSERT/UPDATE/DELETE
@@ -112,7 +116,8 @@ CREATE TABLE public.workout_routines (
 CREATE TABLE public.workout_routine_exercises (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
   routine_id uuid NOT NULL REFERENCES public.workout_routines(id) ON DELETE CASCADE,
-  machine_id uuid NOT NULL REFERENCES public.machines(id),
+  -- Removing a machine also removes its exercise entry from saved routines.
+  machine_id uuid NOT NULL REFERENCES public.machines(id) ON DELETE CASCADE,
   notes text,
   CONSTRAINT workout_routine_exercises_pkey PRIMARY KEY (id)
 );

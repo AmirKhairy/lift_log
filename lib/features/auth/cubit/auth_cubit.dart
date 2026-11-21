@@ -5,6 +5,7 @@ import 'package:lift_log/core/extensions/localization_extension.dart';
 import 'package:lift_log/core/helpers/logger.dart';
 import 'package:lift_log/core/services/storage_service.dart';
 import 'package:lift_log/core/services/api_services/auth_service.dart';
+import 'package:lift_log/core/services/notification_service.dart';
 import 'package:lift_log/core/utils/app_enums.dart';
 import 'package:lift_log/core/widgets/app_picker.dart';
 import 'package:lift_log/features/auth/cubit/auth_state.dart';
@@ -25,6 +26,18 @@ class AuthCubit extends Cubit<AuthState> {
     await StorageService.saveString(AppKeys.userId, userId);
   }
 
+  Future<void> _syncFcmToken(String userId) async {
+    try {
+      final token = await NotificationService.instance.getToken();
+      if (token == null || token.isEmpty) return;
+
+      await _service.updateFcmToken(userId: userId, token: token);
+    } catch (error, stackTrace) {
+      AppLogger.error('FCM token sync failed: $error');
+      AppLogger.error(stackTrace);
+    }
+  }
+
   // ========================================== Login ==========================================
 
   Future<void> loginWithEmailAndPassword({
@@ -39,6 +52,7 @@ class AuthCubit extends Cubit<AuthState> {
 
       final user = await _service.login(email: email, password: password);
       await _saveUserId(user.id);
+      await _syncFcmToken(user.id);
       emit(EmailAuthSuccess(userId: user.id));
     } on AuthException catch (e) {
       emit(EmailAuthFailure(e.message));
@@ -59,6 +73,7 @@ class AuthCubit extends Cubit<AuthState> {
 
       if (completed) {
         await _saveUserId(user.id);
+        await _syncFcmToken(user.id);
         emit(GoogleAuthSuccess(userId: user.id));
       } else {
         emit(
@@ -180,6 +195,7 @@ class AuthCubit extends Cubit<AuthState> {
         gender: gender!.name,
       );
       await _saveUserId(user.id);
+      await _syncFcmToken(user.id);
       emit(RegisterAuthSuccess(userId: user.id));
     } on AuthException catch (e) {
       emit(RegisterAuthFailure(e.message));
@@ -206,6 +222,7 @@ class AuthCubit extends Cubit<AuthState> {
         gender: gender!.name,
       );
       await _saveUserId(userId);
+      await _syncFcmToken(userId);
       emit(GoogleRegisterAuthSuccess(userId: userId));
     } on AuthException catch (e) {
       emit(GoogleRegisterAuthFailure(e.message));

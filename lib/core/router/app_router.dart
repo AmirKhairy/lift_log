@@ -5,6 +5,7 @@ import 'package:lift_log/core/models/machine_model.dart';
 import 'package:lift_log/core/models/tutorial_videos_model.dart';
 import 'package:lift_log/core/models/user_model.dart';
 import 'package:lift_log/core/services/storage_service.dart';
+import 'package:lift_log/core/services/supabase_service.dart';
 import 'package:lift_log/features/add_machine/presentation/pages/add_machine_page.dart';
 import 'package:lift_log/features/auth/cubit/auth_cubit.dart';
 import 'package:lift_log/features/auth/presentation/pages/forgot_password_page.dart';
@@ -53,10 +54,7 @@ class AppRoutes {
 bool get _isOnboardingCompleted =>
     StorageService.getBool(AppKeys.onboardingCompleted) ?? false;
 
-bool get _hasSavedUserId {
-  final userId = StorageService.getString(AppKeys.userId);
-  return userId != null && userId.isNotEmpty;
-}
+bool get _hasActiveSession => SupabaseService.isLoggedIn;
 
 String _resolveInitialLocation() {
   if (AppUpdateService.instance.requiredUpdate != null) {
@@ -66,7 +64,7 @@ String _resolveInitialLocation() {
     return AppRoutes.onboarding;
   }
 
-  if (_hasSavedUserId) {
+  if (_hasActiveSession) {
     return AppRoutes.home;
   }
 
@@ -89,15 +87,15 @@ final GoRouter appRouter = GoRouter(
     }
 
     if (_isOnboardingCompleted && location == AppRoutes.onboarding) {
-      return _hasSavedUserId ? AppRoutes.home : AppRoutes.login;
+      return _hasActiveSession ? AppRoutes.home : AppRoutes.login;
     }
 
-    if (_hasSavedUserId &&
+    if (_hasActiveSession &&
         (location == AppRoutes.login || location == AppRoutes.register)) {
       return AppRoutes.home;
     }
 
-    if (!_hasSavedUserId && location == AppRoutes.home) {
+    if (!_hasActiveSession && location == AppRoutes.home) {
       return AppRoutes.login;
     }
 

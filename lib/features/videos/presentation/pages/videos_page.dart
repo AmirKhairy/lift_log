@@ -11,6 +11,7 @@ import 'package:lift_log/core/widgets/app_labeled_text_field.dart';
 import 'package:lift_log/core/widgets/app_snackbar.dart';
 import 'package:lift_log/core/widgets/app_staggered_animation.dart';
 import 'package:lift_log/core/widgets/app_text.dart';
+import 'package:lift_log/core/widgets/auth_required_view.dart';
 import 'package:lift_log/features/add_machine/presentation/widgets/muscle_group_selector.dart';
 import 'package:lift_log/features/add_machine/presentation/widgets/target_muscle_selector.dart';
 import 'package:lift_log/features/add_machine/presentation/widgets/tutorial_video_selector.dart';
@@ -84,7 +85,9 @@ class VideosPage extends StatelessWidget {
                 child: AppStaggeredAnimation(
                   index: 1,
                   child: state is VideosError
-                      ? Center(child: AppText('videos_error'))
+                      ? AuthRequiredView.isSessionError(state.message)
+                            ? const AuthRequiredView()
+                            : Center(child: AppText('videos_error'))
                       : isLoading
                       ? const loading_widget.VideosLoading()
                       : TutorialVideoSelector(

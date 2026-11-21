@@ -77,6 +77,19 @@ class AuthService {
     }
   }
 
+  Future<void> updateFcmToken({
+    required String userId,
+    required String token,
+  }) async {
+    await _client
+        .from('profiles')
+        .update({
+          'fcm_token': token,
+          'updated_at': DateTime.now().toIso8601String(),
+        })
+        .eq('id', userId);
+  }
+
   Future<void> logout() async {
     try {
       await _client.auth.signOut();

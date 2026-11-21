@@ -5,6 +5,7 @@ import 'package:lift_log/core/extensions/localization_extension.dart';
 import 'package:lift_log/core/router/app_router.dart';
 import 'package:lift_log/core/theme/app_spacing.dart';
 import 'package:lift_log/core/widgets/app_text.dart';
+import 'package:lift_log/core/widgets/auth_required_view.dart';
 import 'package:lift_log/features/home/presentation/widgets/home_appbar.dart';
 import 'package:lift_log/features/home/presentation/widgets/home_loading_shimmer.dart';
 import 'package:lift_log/features/home/presentation/widgets/home_stats_section.dart';
@@ -140,9 +141,9 @@ class _HomePageState extends State<HomePage>
               ],
             ),
 
-            HomeError(:final message) => AppText(
-              '${'home_error'.tr}: $message',
-            ),
+            HomeError(:final message) => AuthRequiredView.isSessionError(message)
+                ? const AuthRequiredView()
+                : AppText('${'home_error'.tr}: $message'),
           },
         );
       },

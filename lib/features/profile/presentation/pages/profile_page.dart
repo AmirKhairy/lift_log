@@ -12,6 +12,7 @@ import 'package:lift_log/core/utils/app_padding.dart';
 import 'package:lift_log/core/widgets/app_button.dart';
 import 'package:lift_log/core/widgets/app_snackbar.dart';
 import 'package:lift_log/core/widgets/app_text.dart';
+import 'package:lift_log/core/widgets/auth_required_view.dart';
 import 'package:lift_log/features/home/cubit/home_cubit.dart';
 import 'package:lift_log/features/profile/cubit/profile_cubit.dart';
 import 'package:lift_log/features/profile/cubit/profile_state.dart';
@@ -92,6 +93,10 @@ class ProfilePage extends StatelessWidget {
   }
 
   Widget _buildErrorBody(BuildContext context, String message) {
+    if (AuthRequiredView.isSessionError(message)) {
+      return const AuthRequiredView();
+    }
+
     return Center(
       child: Padding(
         padding: AppPadding.horizontal,

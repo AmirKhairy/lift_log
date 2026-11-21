@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lift_log/core/extensions/localization_extension.dart';
 import 'package:lift_log/core/widgets/app_text.dart';
+import 'package:lift_log/core/widgets/auth_required_view.dart';
 import 'package:lift_log/features/home/cubit/home_cubit.dart';
 import 'package:lift_log/features/machines/cubit/machines_cubit.dart';
 import 'package:lift_log/features/machines/cubit/machines_state.dart';
@@ -44,9 +45,9 @@ class MachinesList extends StatelessWidget {
           );
         },
       ),
-      MachinesError(:final message) => AppText(
-        '${'machines_error'.tr}: $message',
-      ),
+      MachinesError(:final message) => AuthRequiredView.isSessionError(message)
+          ? const AuthRequiredView()
+          : AppText('${'machines_error'.tr}: $message'),
     };
   }
 }
