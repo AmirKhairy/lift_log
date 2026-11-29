@@ -9,6 +9,17 @@ class SplashActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        if (MainActivity.isAlive) {
+            startActivity(
+                Intent(this@SplashActivity, MainActivity::class.java).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                },
+            )
+            finish()
+            return
+        }
+
         setContentView(R.layout.activity_splash)
 
         val lottieAnimation = findViewById<LottieAnimationView>(R.id.lottieAnimation)
