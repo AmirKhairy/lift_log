@@ -5,7 +5,7 @@ import 'package:lift_log/core/extensions/localization_extension.dart';
 import 'package:lift_log/core/extensions/theme_extension.dart';
 import 'package:lift_log/core/router/app_router.dart';
 import 'package:lift_log/core/services/storage_service.dart';
-import 'package:lift_log/core/services/supabase_service.dart';
+import 'package:lift_log/core/services/api_services/auth_service.dart';
 import 'package:lift_log/core/theme/app_spacing.dart';
 import 'package:lift_log/core/utils/app_padding.dart';
 import 'package:lift_log/core/widgets/app_button.dart';
@@ -51,7 +51,7 @@ class AuthRequiredView extends StatelessWidget {
               title: 'login_again',
               width: 190,
               onPressed: () async {
-                await SupabaseService.client.auth.signOut();
+                await AuthService().logout();
                 await StorageService.remove(AppKeys.userId);
                 if (context.mounted) context.go(AppRoutes.login);
               },

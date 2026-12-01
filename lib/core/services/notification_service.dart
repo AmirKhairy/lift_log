@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -64,11 +66,27 @@ class NotificationService {
     return _permissionRequest ??= _requestPermissionAndSubscribe();
   }
 
+  Future<void> unsubscribeFromTopic() async {
+    try {
+      await _messaging.unsubscribeFromTopic(topic);
+      _permissionRequest = null;
+    } catch (error, stackTrace) {
+      AppLogger.error('Could not unsubscribe from notification topic: $error');
+      AppLogger.error(stackTrace);
+      rethrow;
+    }
+  }
+
   Future<String?> registerAndGetToken() async {
     try {
-      final registration = _messaging.onRegistered.first;
+      final registration = _messaging.onRegistered.first.timeout(
+        const Duration(seconds: 15),
+      );
       await _messaging.register();
       return await registration;
+    } on TimeoutException {
+      AppLogger.error('FCM registration timed out');
+      return null;
     } catch (error, stackTrace) {
       AppLogger.error('Could not register for FCM: $error');
       AppLogger.error(stackTrace);

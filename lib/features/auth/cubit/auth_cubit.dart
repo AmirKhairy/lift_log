@@ -3,9 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lift_log/core/constants/app_keys.dart';
 import 'package:lift_log/core/extensions/localization_extension.dart';
 import 'package:lift_log/core/helpers/logger.dart';
-import 'package:lift_log/core/services/storage_service.dart';
 import 'package:lift_log/core/services/api_services/auth_service.dart';
 import 'package:lift_log/core/services/notification_service.dart';
+import 'package:lift_log/core/services/storage_service.dart';
 import 'package:lift_log/core/utils/app_enums.dart';
 import 'package:lift_log/core/widgets/app_picker.dart';
 import 'package:lift_log/features/auth/cubit/auth_state.dart';
@@ -28,6 +28,7 @@ class AuthCubit extends Cubit<AuthState> {
 
   Future<void> _syncFcmToken(String userId) async {
     try {
+      await NotificationService.instance.requestPermissionAndSubscribe();
       final token = await NotificationService.instance.registerAndGetToken();
       if (token == null || token.isEmpty) return;
 

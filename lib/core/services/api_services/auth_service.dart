@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:lift_log/core/extensions/localization_extension.dart';
+import 'package:lift_log/core/services/notification_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AuthService {
@@ -90,8 +91,23 @@ class AuthService {
         .eq('id', userId);
   }
 
+  Future<void> clearFcmToken(String userId) async {
+    await _client
+        .from('profiles')
+        .update({
+          'fcm_token': null,
+          'updated_at': DateTime.now().toIso8601String(),
+        })
+        .eq('id', userId);
+  }
+
   Future<void> logout() async {
     try {
+      final userId = currentUser?.id;
+      if (userId != null) {
+        await NotificationService.instance.unsubscribeFromTopic();
+        await clearFcmToken(userId);
+      }
       await _client.auth.signOut();
     } catch (e) {
       rethrow;
@@ -105,6 +121,8 @@ class AuthService {
         throw StateError('There is no authenticated user to delete.');
       }
 
+      await NotificationService.instance.unsubscribeFromTopic();
+      await clearFcmToken(userId);
       await _deleteUserMachineImages(userId);
       await _client.rpc('delete_user');
       await _client.auth.signOut();
