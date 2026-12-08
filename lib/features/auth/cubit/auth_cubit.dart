@@ -208,6 +208,7 @@ class AuthCubit extends Cubit<AuthState> {
 
   Future<void> registerWithGoogle({
     required String userId,
+    required String name,
     required GlobalKey<FormState> formKey,
   }) async {
     try {
@@ -217,6 +218,7 @@ class AuthCubit extends Cubit<AuthState> {
 
       await _service.registerWithGoogle(
         userId: userId,
+        name: name,
         age: age!,
         height: height!,
         weight: weight!,

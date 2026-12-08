@@ -56,6 +56,13 @@ bool get _isOnboardingCompleted =>
 
 bool get _hasActiveSession => SupabaseService.isLoggedIn;
 
+bool _isGoogleRegistration(GoRouterState state) {
+  final extra = state.extra;
+  return state.matchedLocation == AppRoutes.register &&
+      extra is Map<String, dynamic> &&
+      (extra['userId'] as String?)?.isNotEmpty == true;
+}
+
 String _resolveInitialLocation() {
   if (AppUpdateService.instance.requiredUpdate != null) {
     return AppRoutes.forceUpdate;
@@ -90,8 +97,13 @@ final GoRouter appRouter = GoRouter(
       return _hasActiveSession ? AppRoutes.home : AppRoutes.login;
     }
 
+    if (_hasActiveSession && location == AppRoutes.login) {
+      return AppRoutes.home;
+    }
+
     if (_hasActiveSession &&
-        (location == AppRoutes.login || location == AppRoutes.register)) {
+        location == AppRoutes.register &&
+        !_isGoogleRegistration(state)) {
       return AppRoutes.home;
     }
 

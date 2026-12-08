@@ -238,21 +238,21 @@ class AuthService {
 
   Future<void> registerWithGoogle({
     required String userId,
+    required String name,
     required int age,
     required double height,
     required double weight,
     required String gender,
   }) async {
     try {
-      await _client
-          .from('profiles')
-          .update({
+      await _client.from('profiles').upsert({
+            'id': userId,
+            'name': name,
             'age': age,
             'height': height,
             'weight': weight,
             'gender': gender,
-          })
-          .eq('id', userId);
+          });
     } catch (e) {
       rethrow;
     }

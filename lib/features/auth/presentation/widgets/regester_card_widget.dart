@@ -106,6 +106,7 @@ class RegesterCardWidget extends StatelessWidget {
                       if (userIdFromGoogle.isNotEmpty) {
                         context.read<AuthCubit>().registerWithGoogle(
                           userId: userIdFromGoogle,
+                          name: nameController.text.trim(),
                           formKey: _formKey,
                         );
                       } else {
